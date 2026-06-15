@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Parque Estadual do Acaraí - Unidades de Conservação SC</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <header>
+        <div class="header-content">
+            <div class="logo">
+                <span class="logo-icon"><i class="fa-solid fa-leaf"></i></span>
+                <span>Unidades de Conservação SC</span>
+            </div>
+            <nav>
+                <ul>
+                    <li><a href="index.html" class="ativo">Unidades</a></li>
+                    <li><a href="nova-comunicacao.html">Enviar Comunicação</a></li>
+                    <li><a href="#">Sobre</a></li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <section class="banner-unidade" id="banner-unidade">
+        <div class="banner-overlay">
+            <div class="banner-overlay-content">
+                <span class="badge" id="tipo-unidade"></span>
+                <h1 id="nome-unidade"></h1>
+            </div>
+        </div>
+    </section>
+
+    <main class="container">
+
+        <div class="info-unidade">
+            <div class="info-grid">
+                <div class="info-item">
+                    <span class="info-label"><i class="icon fa-solid fa-building-columns"></i> Instituição Responsável</span>
+                    <span class="info-valor" id="instituicao"></span>
+                </div>
+                <div class="info-item">
+                    <span class="info-label"><i class="icon fa-solid fa-calendar"></i> Data de Criação</span>
+                    <span class="info-valor" id="data-criacao"></span>
+                </div>
+                <div class="info-item">
+                    <span class="info-label"><i class="icon fa-solid fa-location-dot"></i> Municípios Abrangidos</span>
+                    <span class="info-valor" id="municipios"></span>
+                </div>
+            </div>
+
+            <p class="descricao-completa" id="descricao"></p>
+            
+            <div class="acoes-unidade">
+                <a href="nova-comunicacao.html" class="btn"><i class="icon fa-solid fa-envelope"></i> Enviar nova comunicação</a>
+                <a href="index.html" class="btn btn-secundario"><i class="icon fa-solid fa-arrow-left"></i> Voltar para lista</a>
+            </div>
+        </div>
+
+        <h2 class="section-title">Comunicações Enviadas</h2>
+        <p class="section-subtitle">Comunicações recebidas para esta unidade, ordenadas da mais recente para a mais antiga.</p>
+
+        <div class="lista-comunicacoes"
+            id="lista-comunicacoes">
+        </div>
+    </main>
+
+    <footer>
+        <p>© 2026 Sistema de Unidades de Conservação de Santa Catarina</p>
+        <p>Projeto acadêmico — Hands On Work VI | UNIVALI</p>
+    </footer>
+    <script>
+
+const params = new URLSearchParams(window.location.search);
+const id = params.get("id");
+
+async function carregarUnidade() {
+
+    const resposta =
+        await fetch(`http://localhost:3000/unidade/${id}`);
+
+    const unidade =
+        await resposta.json();
+
+    document.title =
+        unidade.nome_unidade;
+
+    document.getElementById("nome-unidade")
+        .textContent = unidade.nome_unidade;
+
+    document.getElementById("instituicao")
+        .textContent = unidade.nome_instituicao;
+
+    document.getElementById("municipios")
+        .textContent = unidade.municipios;
+
+    document.getElementById("descricao")
+        .textContent = unidade.descricao_unidade;
+
+    document.getElementById("data-criacao")
+        .textContent =
+        new Date(unidade.dt_criacao_unidade)
+        .toLocaleDateString("pt-BR");
+
+    document.getElementById("banner-unidade")
+        .style.backgroundImage =
+        `url('${unidade.imagem_unidade}')`;
+
+}
+
+async function carregarComunicacoes() {
+
+    const resposta =
+        await fetch(
+            `http://localhost:3000/unidade/${id}/comunicacoes`
+        );
+
+    const comunicacoes =
+        await resposta.json();
+
+    const lista =
+        document.getElementById(
+            "lista-comunicacoes"
+        );
+
+    lista.innerHTML = "";
+
+    comunicacoes.forEach(c => {
+
+        const dt = new Date(c.dt_envio_comunicacao);
+
+        const data =
+            dt.toLocaleDateString("pt-BR", {
+                day: "2-digit",
+                month: "short",
+                year: "numeric"
+            }) +
+            " · " +
+            dt.toLocaleTimeString("pt-BR", {
+                hour: "2-digit",
+                minute: "2-digit"
+            });
+
+        lista.innerHTML += `
+            <article class="comunicacao ${
+                c.status_comunicacao == 2
+                    ? "analisada"
+                    : ""
+            }">
+
+                <div class="comunicacao-topo">
+
+                    <span class="comunicacao-data">
+                        ${data}
+                    </span>
+
+                    <span class="
+                        status
+                        ${
+                            c.status_comunicacao == 1
+                                ? "status-em-analise"
+                                : "status-analisada"
+                        }
+                    ">
+                        ${
+                            c.status_comunicacao == 1
+                                ? "Em análise"
+                                : "Analisada"
+                        }
+                    </span>
+
+                </div>
+
+                <h3 class="comunicacao-titulo">
+                    ${c.titulo_comunicacao}
+                </h3>
+
+                <p class="comunicacao-descricao">
+                    ${c.descricao_comunicacao}
+                </p>
+
+                <div class="comunicacao-autor">
+
+                    <span class="avatar">
+                        ${c.email_comunicante
+                            .substring(0, 2)
+                            .toUpperCase()}
+                    </span>
+
+                    <span class="autor-nome">
+                        Comunicante
+                    </span>
+
+                    <span class="autor-email">
+                        ${c.email_comunicante}
+                    </span>
+
+                </div>
+
+            </article>
+        `;
+    });
+
+}
+
+carregarUnidade();
+carregarComunicacoes();
+
+</script>
+</body>
+</html>

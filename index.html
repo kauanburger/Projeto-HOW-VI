@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Unidades de Conservação SC - Início</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <header>
+        <div class="header-content">
+            <div class="logo">
+                <span class="logo-icon"><i class="fa-solid fa-leaf"></i></span>
+                <span>Unidades de Conservação SC</span>
+            </div>
+            <nav>
+                <ul>
+                    <li><a href="index.html" class="ativo">Unidades</a></li>
+                    <li><a href="nova-comunicacao.html">Enviar Comunicação</a></li>
+                    <li><a href="#">Sobre</a></li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <section class="hero">
+        <h1>Conheça as Unidades de Conservação de Santa Catarina</h1>
+        <p>Explore as áreas protegidas do nosso estado, conheça suas riquezas naturais e contribua com a preservação enviando comunicações às autoridades responsáveis.</p>
+    </section>
+
+    <main class="container">
+        <h2 class="section-title">Unidades de Conservação</h2>
+        <p class="section-subtitle">Selecione uma unidade para conhecer mais detalhes ou enviar uma comunicação.</p>
+
+        <div class="grid-unidades" id="grid-unidades"></div>
+    </main>
+
+    <footer>
+        <p>© 2026 Sistema de Unidades de Conservação de Santa Catarina</p>
+        <p>Projeto acadêmico — Hands On Work VI | UNIVALI</p>
+    </footer>
+    <script>
+async function carregarUnidades() {
+
+    try {
+
+        const resposta =
+            await fetch("http://localhost:3000/unidades");
+
+        const unidades =
+            await resposta.json();
+
+        const grid =
+            document.getElementById("grid-unidades");
+
+        grid.innerHTML = "";
+
+        unidades.forEach(unidade => {
+
+            const data = new Date(
+                unidade.dt_criacao_unidade
+            ).toLocaleDateString("pt-BR");
+
+            let tipo = "Unidade de Conservação";
+
+            if (unidade.nome_unidade.includes("Parque")) {
+                tipo = "Parque Estadual";
+            }
+
+            if (unidade.nome_unidade.includes("Reserva")) {
+                tipo = "Reserva Biológica";
+            }
+
+            grid.innerHTML += `
+                <article class="card-unidade">
+
+                    <div class="card-imagem"
+                        style="background-image:url('${unidade.imagem_unidade}')">
+
+                        <span class="card-badge">
+                            ${tipo}
+                        </span>
+
+                    </div>
+
+                    <div class="card-conteudo">
+
+                        <h3>${unidade.nome_unidade}</h3>
+
+                        <p class="card-info">
+                            <i class="icon fa-solid fa-building-columns"></i>
+                            <strong>Instituição:</strong>
+                            ${unidade.nome_instituicao}
+                        </p>
+
+                        <p class="card-info">
+                            <i class="icon fa-solid fa-location-dot"></i>
+                            <strong>Municípios:</strong>
+                            ${unidade.municipios}
+                        </p>
+
+                        <p class="card-info">
+                            <i class="icon fa-solid fa-calendar"></i>
+                            <strong>Criação:</strong>
+                            ${data}
+                        </p>
+
+                        <p class="card-descricao">
+                            ${unidade.descricao_unidade}
+                        </p>
+
+                        <a href="unidade.html?id=${unidade.cod_unidade}"
+                        class="btn btn-bloco">
+                        Ver detalhes
+                        </a>
+                    </div>
+
+                </article>
+            `;
+        });
+
+    } catch (erro) {
+        console.error(erro);
+    }
+}
+
+carregarUnidades();
+</script>
+</body>
+</html>

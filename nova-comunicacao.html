@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nova Comunicação - Unidades de Conservação SC</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <header>
+        <div class="header-content">
+            <div class="logo">
+                <span class="logo-icon"><i class="fa-solid fa-leaf"></i></span>
+                <span>Unidades de Conservação SC</span>
+            </div>
+            <nav>
+                <ul>
+                    <li><a href="index.html">Unidades</a></li>
+                    <li><a href="nova-comunicacao.html" class="ativo">Enviar Comunicação</a></li>
+                    <li><a href="#">Sobre</a></li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <main class="container">
+        <h2 class="section-title">Enviar Nova Comunicação</h2>
+        <p class="section-subtitle">Reporte problemas, sugestões ou observações às autoridades responsáveis pela unidade de conservação.</p>
+
+        <div class="form-container">
+
+            <p class="aviso">
+                As comunicações são encaminhadas diretamente à instituição responsável pela unidade.
+                Descreva o ocorrido com clareza e inclua data, local e demais detalhes que ajudem a análise.
+            </p>
+
+            <form id="formComunicacao">
+                <div class="form-grupo">
+                    <label class="form-label" for="unidade">Unidade de Conservação <span class="obrigatorio">*</span></label>
+                    <select class="form-select" id="unidade" required>
+                        <option value="">— Selecione uma unidade —</option>
+                    </select>
+                    <p class="form-ajuda">Selecione a unidade de conservação à qual sua comunicação se refere.</p>
+                </div>
+
+                <div class="form-grupo">
+                    <label class="form-label" for="titulo">Título da comunicação <span class="obrigatorio">*</span></label>
+                    <input type="text" class="form-input" id="titulo" placeholder="Ex: Descarte irregular na trilha principal" required maxlength="120">
+                    <p class="form-ajuda">Resuma o assunto em poucas palavras (até 120 caracteres).</p>
+                </div>
+
+                <div class="form-grupo">
+                    <label class="form-label" for="email">E-mail do comunicante <span class="obrigatorio">*</span></label>
+                    <input type="email" class="form-input" id="email" placeholder="seu.email@exemplo.com" required>
+                    <p class="form-ajuda">Utilizaremos este e-mail apenas para retorno sobre a comunicação.</p>
+                </div>
+
+                <div class="form-grupo">
+                    <label class="form-label" for="descricao">Descrição detalhada <span class="obrigatorio">*</span></label>
+                    <textarea class="form-textarea" id="descricao" placeholder="Descreva detalhadamente o problema, sugestão ou observação. Inclua data, local específico e demais informações relevantes." required></textarea>
+                    <p class="form-ajuda">Quanto mais detalhes, mais fácil será a análise pelas autoridades.</p>
+                </div>
+
+                <div class="form-acoes">
+                    <a href="index.html" class="btn btn-secundario">Cancelar</a>
+                    <button type="submit" class="btn"><i class="icon fa-solid fa-paper-plane"></i> Enviar comunicação</button>
+                </div>
+            </form>
+        </div>
+    </main>
+
+    <footer>
+        <p>© 2026 Sistema de Unidades de Conservação de Santa Catarina</p>
+        <p>Projeto acadêmico — Hands On Work VI | UNIVALI</p>
+    </footer>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script>
+
+async function carregarUnidades() {
+
+    const resposta =
+        await fetch("http://localhost:3000/unidades");
+
+    const unidades =
+        await resposta.json();
+
+    const select =
+        document.getElementById("unidade");
+
+    unidades.forEach(unidade => {
+
+        select.innerHTML += `
+            <option value="${unidade.cod_unidade}">
+                ${unidade.nome_unidade}
+            </option>
+        `;
+
+    });
+
+}
+
+carregarUnidades();
+
+document.getElementById("formComunicacao")
+.addEventListener("submit", async function(e){
+
+    e.preventDefault();
+
+    const dados = {
+        unidade: document.getElementById("unidade").value,
+        titulo: document.getElementById("titulo").value,
+        email: document.getElementById("email").value,
+        descricao: document.getElementById("descricao").value
+    };
+
+    try {
+
+        const resposta = await fetch(
+            "http://localhost:3000/comunicacao",
+            {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify(dados)
+            }
+        );
+
+        const resultado = await resposta.json();
+
+        Swal.fire({
+            icon: "success",
+            title: "Comunicação enviada!",
+            text: "Sua comunicação foi registrada com sucesso.",
+            confirmButtonColor: "#2d6a4f",
+            timer: 2500,
+            timerProgressBar: true,
+            showConfirmButton: false
+        });
+
+        setTimeout(() => {
+            window.location.href = "index.html";
+        }, 2500);
+
+        if(resposta.ok){
+            document.getElementById("formComunicacao").reset();
+        }
+
+    } catch(erro){
+        alert("Erro ao enviar comunicação.");
+        console.error(erro);
+    }
+
+});
+</script>
+</body>
+</html>
